@@ -756,3 +756,51 @@ input:focus {
         width: 100%;
     }
 }
+
+@media (max-width: 600px) {
+    .pagina-inicio,
+    .pagina-formularios,
+    .pagina-contactos,
+    .pagina-pitch,
+    .pagina-salientes {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .navbar,
+    .pagina-pitch .navbar,
+    .pagina-salientes .navbar {
+        position: fixed;
+        z-index: 1000;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        min-height: calc(64px + env(safe-area-inset-bottom));
+        height: auto;
+        padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+        flex-wrap: nowrap;
+        justify-content: space-around;
+        gap: 3px;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .navbar .direccion,
+    .navbar .direccion:last-child {
+        min-width: 0;
+        flex: 1 1 0;
+    }
+
+    .navbar .direccion a,
+    .pagina-pitch .direccion a,
+    .pagina-salientes .direccion a {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 3px;
+        font-size: .72rem;
+        line-height: 1.15;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+}
