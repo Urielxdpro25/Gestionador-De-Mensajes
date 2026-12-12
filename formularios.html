@@ -247,6 +247,9 @@
                         <div id="tarjetaQR" class="tarjeta-qr" aria-label="Código QR con la información de la reunión">
                         </div>
                         <p>Escanea para obtener la información</p>
+                        <button type="button" id="descargarQR" class="btn-descargar-qr" disabled>
+                            Descargar QR
+                        </button>
                     </div>
                 </div>
             </article>
@@ -362,6 +365,24 @@ Lector: ${datos.lector}
 Oración final: ${datos.oracionFinal}`;
         }
 
+        function descargarQR() {
+            const imagenQR = document.querySelector("#tarjetaQR img");
+            const estado = document.getElementById("tarjetaEstado");
+
+            if (!imagenQR) {
+                estado.textContent = "Genera primero el código QR.";
+                return;
+            }
+
+            const enlaceDescarga = document.createElement("a");
+            enlaceDescarga.href = imagenQR.src;
+            enlaceDescarga.download = "qr-reunion.png";
+            document.body.appendChild(enlaceDescarga);
+            enlaceDescarga.click();
+            enlaceDescarga.remove();
+            estado.textContent = "Imagen QR descargada.";
+        }
+
         function copiarFormulario() {
             const texto = construirTextoFormulario(obtenerDatosFormulario());
 
@@ -409,11 +430,42 @@ Oración final: ${datos.oracionFinal}`;
             const codigoQR = qrcode(0, "Q");
             codigoQR.addData(construirTextoQR(datos), "Byte");
             codigoQR.make();
-            qrContenedor.innerHTML = codigoQR.createSvgTag({
-                cellSize: 5,
-                margin: 4,
-                scalable: true
-            });
+            const canvasQR = document.createElement("canvas");
+            const contextoQR = canvasQR.getContext("2d");
+            const tamanoImagen = 168;
+            const cantidadModulos = codigoQR.getModuleCount();
+            const margen = 4;
+            const tamanoModulo = Math.floor((tamanoImagen - 2 * margen) / cantidadModulos);
+            const tamanoQR = cantidadModulos * tamanoModulo;
+            const desplazamiento = Math.floor((tamanoImagen - tamanoQR) / 2);
+
+            canvasQR.width = tamanoImagen;
+            canvasQR.height = tamanoImagen;
+            contextoQR.fillStyle = "#ffffff";
+            contextoQR.fillRect(0, 0, tamanoImagen, tamanoImagen);
+            contextoQR.fillStyle = "#2f6f57";
+
+            for (let fila = 0; fila < cantidadModulos; fila++) {
+                for (let columna = 0; columna < cantidadModulos; columna++) {
+                    if (codigoQR.isDark(fila, columna)) {
+                        contextoQR.fillRect(
+                            desplazamiento + columna * tamanoModulo,
+                            desplazamiento + fila * tamanoModulo,
+                            tamanoModulo,
+                            tamanoModulo
+                        );
+                    }
+                }
+            }
+
+            const imagenQR = document.createElement("img");
+            imagenQR.src = canvasQR.toDataURL("image/png");
+            imagenQR.alt = "Código QR con los datos de la reunión";
+            imagenQR.width = tamanoImagen;
+            imagenQR.height = tamanoImagen;
+            imagenQR.className = "tarjeta-qr-imagen";
+            qrContenedor.replaceChildren(imagenQR);
+            document.getElementById("descargarQR").disabled = false;
 
             tarjeta.hidden = false;
             estado.textContent = "Tarjeta generada. Puedes escanear el código QR.";
@@ -421,6 +473,7 @@ Oración final: ${datos.oracionFinal}`;
         }
 
         document.getElementById("generarTarjeta").addEventListener("click", generarTarjeta);
+        document.getElementById("descargarQR").addEventListener("click", descargarQR);
 
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("service-worker.js")

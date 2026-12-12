@@ -3,7 +3,7 @@
 // Versión del caché
 // ==========================================
 
-const CACHE = "gestionador-v5";
+const CACHE = "gestionador-v6";
 
 // Archivos que se guardarán para usar sin Internet
 const ARCHIVOS = [
@@ -86,21 +86,24 @@ self.addEventListener("activate", event => {
 // ==========================================
 
 self.addEventListener("fetch", event => {
+    const esArchivoActualizable =
+        event.request.destination === "document" ||
+        event.request.destination === "script" ||
+        event.request.destination === "style";
 
     event.respondWith(
+        esArchivoActualizable
+            ? fetch(event.request)
+                .then(response => {
+                    if (response.ok) {
+                        const copia = response.clone();
+                        caches.open(CACHE).then(cache => cache.put(event.request, copia));
+                    }
 
-        caches.match(event.request)
-
-        .then(response => {
-
-            if (response) {
-                return response;
-            }
-
-            return fetch(event.request);
-
-        })
-
+                    return response;
+                })
+                .catch(() => caches.match(event.request))
+            : caches.match(event.request)
+                .then(response => response || fetch(event.request))
     );
-
 });

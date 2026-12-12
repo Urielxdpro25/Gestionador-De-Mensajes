@@ -395,12 +395,43 @@ input:focus {
     display: block;
 }
 
+.tarjeta-qr-imagen {
+    width: 100%;
+    height: 100%;
+    max-width: 168px;
+    max-height: 168px;
+    border-radius: 8px;
+    shape-rendering: geometricPrecision;
+}
+
 .tarjeta-qr-bloque p {
     width: 168px;
     margin-top: 10px;
     color: #557064;
     font-size: .78rem;
     line-height: 1.35;
+}
+
+.btn-descargar-qr {
+    width: 168px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #0f5739;
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-descargar-qr:hover:not(:disabled) {
+    background: #08452d;
+}
+
+.btn-descargar-qr:disabled {
+    background: #9bb3a7;
+    cursor: not-allowed;
 }
 
 .pagina-contactos .container {
