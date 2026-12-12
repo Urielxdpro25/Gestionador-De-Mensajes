@@ -3,17 +3,19 @@
 // Versión del caché
 // ==========================================
 
-const CACHE = "gestionador-v3";
+const CACHE = "gestionador-v5";
 
 // Archivos que se guardarán para usar sin Internet
 const ARCHIVOS = [
     "./",
     "./index.html",
     "./manifest.json",
-    "./LogoGDM.png",
+    "./LogoGDM.jpeg",
     "./Contactos.html",
     "./formularios.html",
-    "./css/estilos.css",
+    "./estilos.css",
+    "./qrcode.min.js",
+    "./Home.html",
     "./Mensajes Pitch.html",
     "./Salientes.html"
 

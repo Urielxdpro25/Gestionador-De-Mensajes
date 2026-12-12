@@ -117,10 +117,10 @@
 
 <body class="pagina-formularios">
 
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Navegación principal">
         <div class="direccion"><a href="Home.html">Inicio</a></div>
         <div class="direccion"><a href="Mensajes Pitch.html">Mensajes Pitch</a></div>
-        <div class="direccion"><a href="formularios.html" class="navActive">Formularios</a></div>
+        <div class="direccion"><a href="formularios.html" class="navActive" aria-current="page">Formularios</a></div>
         <div class="direccion"><a href="Salientes.html">Salientes</a></div>
         <div class="direccion"><a href="Contactos.html">Contactos</a></div>
     </nav>
@@ -196,6 +196,62 @@
             Copiar al Portapapeles
         </button>
 
+        <button type="button" class="btn" id="generarTarjeta">
+            Generar tarjeta escaneable
+        </button>
+
+        <section class="tarjeta-seccion" aria-labelledby="titulo-tarjeta">
+            <h2 id="titulo-tarjeta">Tarjeta de la reunión</h2>
+            <p id="tarjetaEstado" class="tarjeta-ayuda">Completa los datos y genera la tarjeta.</p>
+
+            <article id="tarjetaReunion" class="tarjeta-reunion" aria-live="polite" hidden>
+                <header class="tarjeta-encabezado">
+                    <p class="tarjeta-etiqueta">REUNIÓN DE FIN DE SEMANA</p>
+                    <h3 id="tarjetaTitulo">Conferencia</h3>
+                    <p id="tarjetaNumero"></p>
+                </header>
+
+                <div class="tarjeta-contenido">
+                    <dl class="tarjeta-datos">
+                        <div>
+                            <dt>Conferenciante</dt>
+                            <dd id="tarjetaConferenciante"></dd>
+                        </div>
+                        <div>
+                            <dt>Congregación</dt>
+                            <dd id="tarjetaCongregacion"></dd>
+                        </div>
+                        <div>
+                            <dt>Cántico</dt>
+                            <dd id="tarjetaCantico"></dd>
+                        </div>
+                        <div>
+                            <dt>Presidente</dt>
+                            <dd id="tarjetaPresidente"></dd>
+                        </div>
+                        <div>
+                            <dt>Oración inicial</dt>
+                            <dd id="tarjetaOracionInicial"></dd>
+                        </div>
+                        <div>
+                            <dt>Lector</dt>
+                            <dd id="tarjetaLector"></dd>
+                        </div>
+                        <div>
+                            <dt>Oración final</dt>
+                            <dd id="tarjetaOracionFinal"></dd>
+                        </div>
+                    </dl>
+
+                    <div class="tarjeta-qr-bloque">
+                        <div id="tarjetaQR" class="tarjeta-qr" aria-label="Código QR con la información de la reunión">
+                        </div>
+                        <p>Escanea para obtener la información</p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
         <br>
         <button class="btn" onclick="window.location.href='Home.html'">Volver al Inicio</button>
 
@@ -224,6 +280,7 @@
         <p class="p">© 2026 Gestionador de Mensajes. Todos los derechos reservados. La Doble U.</p>
     </footer>
 
+    <script src="qrcode.min.js"></script>
     <script>
         function actualizarEstadoFormulario(formularioId, estadoId) {
             const formulario = document.getElementById(formularioId);
@@ -261,32 +318,52 @@
         });
         actualizarEstadoFormulario("form-mensaje", "estadoMensaje");
 
-        function copiarFormulario() {
-            const presidente = document.getElementById("nom-Presidente").value;
-            const nombre = document.getElementById("nombre").value;
-            const titulo = document.getElementById("titulo").value;
-            const numero = document.getElementById("numero").value;
-            const tituloCantico = document.getElementById("titulo-Cantico").value;
-            const numeroCantico = document.getElementById("numero-Cantico").value;
-            const congregacion = document.getElementById("nombre-Congregacion").value;
-            const oracionInicial = document.getElementById("oracion-Ini").value;
-            const lector = document.getElementById("nom-Lector").value;
-            const oracionFinal = document.getElementById("oracion-Fin").value;
+        function obtenerDatosFormulario() {
+            return {
+                presidente: document.getElementById("nom-Presidente").value.trim(),
+                nombre: document.getElementById("nombre").value.trim(),
+                titulo: document.getElementById("titulo").value.trim(),
+                numero: document.getElementById("numero").value.trim(),
+                tituloCantico: document.getElementById("titulo-Cantico").value.trim(),
+                numeroCantico: document.getElementById("numero-Cantico").value.trim(),
+                congregacion: document.getElementById("nombre-Congregacion").value.trim(),
+                oracionInicial: document.getElementById("oracion-Ini").value.trim(),
+                lector: document.getElementById("nom-Lector").value.trim(),
+                oracionFinal: document.getElementById("oracion-Fin").value.trim()
+            };
+        }
 
-            const texto = `Hola ${presidente}, aquí tienes la información del conferenciante:
+        function construirTextoFormulario(datos) {
+            return `Hola ${datos.presidente}, aquí tienes la información del conferenciante:
 Información del conferenciante:
-Nombre y Apellido Conferenciante: ${nombre}
-Título Conferencia: ${titulo}
-Número Conferencia: ${numero}
-Título Cántico: ${tituloCantico}
-Número Cántico: ${numeroCantico}
-Nombre Congregación Conferenciante: ${congregacion}
+Nombre y Apellido Conferenciante: ${datos.nombre}
+Título Conferencia: ${datos.titulo}
+Número Conferencia: ${datos.numero}
+Título Cántico: ${datos.tituloCantico}
+Número Cántico: ${datos.numeroCantico}
+Nombre Congregación Conferenciante: ${datos.congregacion}
 
 Información de la reunión:
-Nombre y Apellido Presidente: ${presidente}
-Oración Inicial: ${oracionInicial}
-Nombre y Apellido Lector: ${lector}
-Oración Final: ${oracionFinal}`;
+Nombre y Apellido Presidente: ${datos.presidente}
+Oración Inicial: ${datos.oracionInicial}
+Nombre y Apellido Lector: ${datos.lector}
+Oración Final: ${datos.oracionFinal}`;
+        }
+
+        function construirTextoQR(datos) {
+            return `Conferenciante: ${datos.nombre}
+Conferencia: ${datos.titulo}
+N.º: ${datos.numero}
+Congregación: ${datos.congregacion}
+Cántico: ${datos.numeroCantico}${datos.numeroCantico && datos.tituloCantico ? " · " : ""}${datos.tituloCantico}
+Presidente: ${datos.presidente}
+Oración inicial: ${datos.oracionInicial}
+Lector: ${datos.lector}
+Oración final: ${datos.oracionFinal}`;
+        }
+
+        function copiarFormulario() {
+            const texto = construirTextoFormulario(obtenerDatosFormulario());
 
             navigator.clipboard.writeText(texto)
                 .then(function () {
@@ -301,6 +378,49 @@ Oración Final: ${oracionFinal}`;
                     console.error("Error al copiar el texto: ", error);
                 });
         }
+
+        function generarTarjeta() {
+            const datos = obtenerDatosFormulario();
+            const tarjeta = document.getElementById("tarjetaReunion");
+            const qrContenedor = document.getElementById("tarjetaQR");
+            const estado = document.getElementById("tarjetaEstado");
+
+            document.getElementById("tarjetaTitulo").textContent = datos.titulo || "Conferencia";
+            document.getElementById("tarjetaNumero").textContent =
+                datos.numero ? `Conferencia N.º ${datos.numero}` : "Número de conferencia pendiente";
+            document.getElementById("tarjetaConferenciante").textContent =
+                datos.nombre || "Sin completar";
+            document.getElementById("tarjetaCongregacion").textContent =
+                datos.congregacion || "Sin completar";
+            document.getElementById("tarjetaCantico").textContent =
+                datos.tituloCantico || datos.numeroCantico
+                    ? `${datos.numeroCantico ? `Cántico N.º ${datos.numeroCantico}` : ""}${datos.numeroCantico && datos.tituloCantico ? " · " : ""}${datos.tituloCantico}`
+                    : "Sin completar";
+            document.getElementById("tarjetaPresidente").textContent =
+                datos.presidente || "Sin completar";
+            document.getElementById("tarjetaOracionInicial").textContent =
+                datos.oracionInicial || "Sin completar";
+            document.getElementById("tarjetaLector").textContent =
+                datos.lector || "Sin completar";
+            document.getElementById("tarjetaOracionFinal").textContent =
+                datos.oracionFinal || "Sin completar";
+
+            qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+            const codigoQR = qrcode(0, "Q");
+            codigoQR.addData(construirTextoQR(datos), "Byte");
+            codigoQR.make();
+            qrContenedor.innerHTML = codigoQR.createSvgTag({
+                cellSize: 5,
+                margin: 4,
+                scalable: true
+            });
+
+            tarjeta.hidden = false;
+            estado.textContent = "Tarjeta generada. Puedes escanear el código QR.";
+            tarjeta.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        document.getElementById("generarTarjeta").addEventListener("click", generarTarjeta);
 
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("service-worker.js")
